@@ -1,199 +1,362 @@
-/* =========================================
-   SAAD REHMAN PORTFOLIO
-   PROFESSIONAL JAVASCRIPT
-========================================= */
 
+/* =========================================================
+   SAAD REHMAN - PORTFOLIO JAVASCRIPT
+   Complete responsive and interactive functionality
+========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", function () {
 
+    "use strict";
 
-    /* =========================================
-       ELEMENTS
-    ========================================= */
+    /* =====================================================
+       1. SELECT HTML ELEMENTS
+    ===================================================== */
 
     const body = document.body;
 
-    const header =
-        document.getElementById("header");
+    const header = document.getElementById("header");
+    const navMenu = document.getElementById("navMenu");
+    const menuToggle = document.getElementById("menuToggle");
+    const themeToggle = document.getElementById("themeToggle");
 
-    const menuToggle =
-        document.getElementById("menuToggle");
+    const typingText = document.getElementById("typingText");
+    const scrollProgress = document.getElementById("scrollProgress");
+    const backToTop = document.getElementById("backToTop");
 
-    const navMenu =
-        document.getElementById("navMenu");
+    const contactForm = document.getElementById("contactForm");
+    const formMessage = document.getElementById("formMessage");
 
-    const navLinks =
-        document.querySelectorAll(".nav-link");
+    const currentYear = document.getElementById("currentYear");
 
-    const themeToggle =
-        document.getElementById("themeToggle");
+    const navLinks = document.querySelectorAll(".nav-link");
+    const sections = document.querySelectorAll("main section[id]");
 
-    const scrollProgress =
-        document.getElementById("scrollProgress");
-
-    const backToTop =
-        document.getElementById("backToTop");
-
-    const contactForm =
-        document.getElementById("contactForm");
-
-    const formMessage =
-        document.getElementById("formMessage");
-
-    const currentYear =
-        document.getElementById("currentYear");
-
-    const typingText =
-        document.getElementById("typingText");
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
 
-    /* =========================================
-       CURRENT YEAR
-    ========================================= */
+    /* =====================================================
+       2. MOBILE NAVIGATION MENU
+    ===================================================== */
 
-    currentYear.textContent =
-        new Date().getFullYear();
+    function closeMenu() {
 
+        if (!navMenu || !menuToggle) return;
 
-    /* =========================================
-       MOBILE MENU
-    ========================================= */
+        navMenu.classList.remove("open", "active");
 
-    menuToggle.addEventListener("click", () => {
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
 
-        navMenu.classList.toggle("open");
+        const icon = menuToggle.querySelector("i");
 
-        body.classList.toggle("menu-open");
-
-        const icon =
-            menuToggle.querySelector("i");
-
-        if (navMenu.classList.contains("open")) {
-
-            icon.classList.remove("fa-bars");
-
-            icon.classList.add("fa-xmark");
-
-        } else {
-
+        if (icon) {
             icon.classList.remove("fa-xmark");
-
             icon.classList.add("fa-bars");
-
         }
+    }
 
-    });
+
+    function openMenu() {
+
+        if (!navMenu || !menuToggle) return;
+
+        navMenu.classList.add("open");
+
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuToggle.setAttribute("aria-label", "Close navigation menu");
+
+        const icon = menuToggle.querySelector("i");
+
+        if (icon) {
+            icon.classList.remove("fa-bars");
+            icon.classList.add("fa-xmark");
+        }
+    }
 
 
-    /* =========================================
-       CLOSE MOBILE MENU
-    ========================================= */
+    if (menuToggle && navMenu) {
 
-    navLinks.forEach(link => {
+        menuToggle.addEventListener("click", function () {
 
-        link.addEventListener("click", () => {
+            const isOpen = menuToggle.getAttribute(
+                "aria-expanded"
+            ) === "true";
 
-            navMenu.classList.remove("open");
-
-            body.classList.remove("menu-open");
-
-            const icon =
-                menuToggle.querySelector("i");
-
-            icon.classList.remove("fa-xmark");
-
-            icon.classList.add("fa-bars");
+            if (isOpen) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
 
         });
 
-    });
+
+        // Close menu after clicking a navigation link.
+
+        navLinks.forEach(function (link) {
+
+            link.addEventListener("click", closeMenu);
+
+        });
 
 
-    /* =========================================
-       THEME
-    ========================================= */
+        // Close menu when clicking outside it.
 
-    const savedTheme =
-        localStorage.getItem("portfolio-theme");
+        document.addEventListener("click", function (event) {
+
+            const clickedInsideMenu = navMenu.contains(event.target);
+            const clickedToggle = menuToggle.contains(event.target);
+
+            if (!clickedInsideMenu && !clickedToggle) {
+                closeMenu();
+            }
+
+        });
 
 
-    if (savedTheme === "light") {
+        // Close menu using Escape key.
 
-        body.classList.add("light-theme");
+        document.addEventListener("keydown", function (event) {
 
-        updateThemeIcon();
+            if (event.key === "Escape") {
+                closeMenu();
+            }
+
+        });
+
+
+        // Close mobile menu when screen becomes desktop size.
+
+        window.addEventListener("resize", function () {
+
+            if (window.innerWidth > 820) {
+                closeMenu();
+            }
+
+        });
 
     }
 
 
-    themeToggle.addEventListener("click", () => {
-
-        body.classList.toggle("light-theme");
-
-        const isLight =
-            body.classList.contains("light-theme");
-
-        localStorage.setItem(
-            "portfolio-theme",
-            isLight ? "light" : "dark"
-        );
-
-        updateThemeIcon();
-
-    });
-
+    /* =====================================================
+       3. DARK / LIGHT THEME TOGGLE
+    ===================================================== */
 
     function updateThemeIcon() {
 
-        const icon =
-            themeToggle.querySelector("i");
+        if (!themeToggle) return;
 
-        if (body.classList.contains("light-theme")) {
+        const icon = themeToggle.querySelector("i");
 
-            icon.classList.remove("fa-moon");
+        const isLight = body.classList.contains("light-theme");
 
-            icon.classList.add("fa-sun");
+        if (icon) {
+
+            if (isLight) {
+                icon.classList.remove("fa-moon");
+                icon.classList.add("fa-sun");
+            } else {
+                icon.classList.remove("fa-sun");
+                icon.classList.add("fa-moon");
+            }
+
+        }
+
+        themeToggle.setAttribute(
+            "aria-pressed",
+            isLight ? "true" : "false"
+        );
+
+        themeToggle.setAttribute(
+            "aria-label",
+            isLight ? "Switch to dark theme" : "Switch to light theme"
+        );
+
+    }
+
+
+    // Restore previously selected theme.
+
+    let savedTheme = null;
+
+    try {
+        savedTheme = localStorage.getItem("portfolio-theme");
+    } catch (error) {
+        savedTheme = null;
+    }
+
+
+    if (savedTheme === "light") {
+        body.classList.add("light-theme");
+    } else {
+        body.classList.remove("light-theme");
+    }
+
+    updateThemeIcon();
+
+
+    // Change theme when button is clicked.
+
+    if (themeToggle) {
+
+        themeToggle.addEventListener("click", function () {
+
+            body.classList.toggle("light-theme");
+
+            const isLight = body.classList.contains("light-theme");
+
+            try {
+                localStorage.setItem(
+                    "portfolio-theme",
+                    isLight ? "light" : "dark"
+                );
+            } catch (error) {
+                // Theme still works if browser storage is unavailable.
+            }
+
+            updateThemeIcon();
+
+        });
+
+    }
+
+
+    /* =====================================================
+       4. HERO TYPING ANIMATION
+    ===================================================== */
+
+    if (typingText) {
+
+        const words = [
+            "Aspiring Python Developer",
+            "Frontend Developer",
+            "Computer Science Student",
+            "Web Developer"
+        ];
+
+        let wordIndex = 0;
+        let characterIndex = 0;
+        let deleting = false;
+
+        const typingSpeed = 85;
+        const deletingSpeed = 45;
+        const pauseAfterTyping = 1500;
+        const pauseAfterDeleting = 350;
+
+
+        function typeEffect() {
+
+            const currentWord = words[wordIndex];
+
+            if (!deleting) {
+
+                characterIndex++;
+
+                typingText.textContent = currentWord.substring(
+                    0,
+                    characterIndex
+                );
+
+                if (characterIndex === currentWord.length) {
+
+                    deleting = true;
+
+                    setTimeout(
+                        typeEffect,
+                        prefersReducedMotion ? 3000 : pauseAfterTyping
+                    );
+
+                    return;
+                }
+
+            } else {
+
+                characterIndex--;
+
+                typingText.textContent = currentWord.substring(
+                    0,
+                    characterIndex
+                );
+
+                if (characterIndex === 0) {
+
+                    deleting = false;
+
+                    wordIndex = (wordIndex + 1) % words.length;
+
+                    setTimeout(
+                        typeEffect,
+                        pauseAfterDeleting
+                    );
+
+                    return;
+                }
+
+            }
+
+            setTimeout(
+                typeEffect,
+                deleting ? deletingSpeed : typingSpeed
+            );
+
+        }
+
+
+        if (prefersReducedMotion) {
+
+            typingText.textContent = words[0];
 
         } else {
 
-            icon.classList.remove("fa-sun");
+            typingText.textContent = "";
 
-            icon.classList.add("fa-moon");
+            typeEffect();
 
         }
 
     }
 
 
-    /* =========================================
-       SCROLL PROGRESS
-    ========================================= */
+    /* =====================================================
+       5. SCROLL PROGRESS INDICATOR
+    ===================================================== */
 
     function updateScrollProgress() {
 
+        if (!scrollProgress) return;
+
         const scrollTop =
-            window.scrollY;
+            window.scrollY ||
+            document.documentElement.scrollTop;
 
         const documentHeight =
             document.documentElement.scrollHeight -
-            window.innerHeight;
+            document.documentElement.clientHeight;
 
-        const percentage =
-            (scrollTop / documentHeight) * 100;
+        if (documentHeight <= 0) {
+            scrollProgress.style.width = "0%";
+            return;
+        }
+
+        const progress = (scrollTop / documentHeight) * 100;
 
         scrollProgress.style.width =
-            `${percentage}%`;
+            Math.min(progress, 100) + "%";
 
     }
 
 
-    /* =========================================
-       BACK TO TOP
-    ========================================= */
+    /* =====================================================
+       6. BACK TO TOP BUTTON
+    ===================================================== */
 
     function updateBackToTop() {
 
-        if (window.scrollY > 600) {
+        if (!backToTop) return;
+
+        if (window.scrollY > 400) {
 
             backToTop.classList.add("show");
 
@@ -206,418 +369,240 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    backToTop.addEventListener("click", () => {
+    if (backToTop) {
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
+        backToTop.addEventListener("click", function () {
+
+            window.scrollTo({
+                top: 0,
+                behavior: prefersReducedMotion ? "auto" : "smooth"
+            });
+
         });
 
-    });
+    }
 
 
-    /* =========================================
-       ACTIVE NAVIGATION
-    ========================================= */
+    /* =====================================================
+       7. ACTIVE NAVIGATION ON SCROLL
+    ===================================================== */
 
-    const sections =
-        document.querySelectorAll("section[id]");
+    function setActiveLink(sectionId) {
+
+        navLinks.forEach(function (link) {
+
+            const target = link.getAttribute("href");
+
+            link.classList.toggle(
+                "active",
+                target === "#" + sectionId
+            );
+
+        });
+
+    }
 
 
-    function updateActiveNavigation() {
+    if ("IntersectionObserver" in window) {
 
-        const scrollPosition =
-            window.scrollY + 180;
+        const sectionObserver = new IntersectionObserver(
 
-        sections.forEach(section => {
+            function (entries) {
 
-            const sectionTop =
-                section.offsetTop;
+                const visibleSections = entries
+                    .filter(function (entry) {
+                        return entry.isIntersecting;
+                    })
+                    .sort(function (a, b) {
+                        return b.intersectionRatio -
+                            a.intersectionRatio;
+                    });
 
-            const sectionHeight =
-                section.offsetHeight;
+                if (visibleSections.length > 0) {
 
-            const sectionId =
-                section.getAttribute("id");
-
-            if (
-                scrollPosition >= sectionTop &&
-                scrollPosition <
-                sectionTop + sectionHeight
-            ) {
-
-                navLinks.forEach(link => {
-
-                    link.classList.remove("active");
-
-                });
-
-                const activeLink =
-                    document.querySelector(
-                        `.nav-link[href="#${sectionId}"]`
-                    );
-
-                if (activeLink) {
-
-                    activeLink.classList.add("active");
+                    setActiveLink(visibleSections[0].target.id);
 
                 }
 
+            },
+
+            {
+                root: null,
+                rootMargin: "-20% 0px -60% 0px",
+                threshold: [0, 0.1, 0.25, 0.5]
             }
+
+        );
+
+
+        sections.forEach(function (section) {
+
+            sectionObserver.observe(section);
 
         });
 
     }
 
 
-    /* =========================================
-       HEADER SHADOW
-    ========================================= */
+    /* =====================================================
+       8. COMBINED SCROLL EVENT
+    ===================================================== */
 
-    function updateHeader() {
+    let scrollScheduled = false;
 
-        if (window.scrollY > 20) {
+    function handleScroll() {
 
-            header.style.boxShadow =
-                "0 10px 35px rgba(0,0,0,0.12)";
+        if (scrollScheduled) return;
 
-        } else {
+        scrollScheduled = true;
 
-            header.style.boxShadow = "none";
+        window.requestAnimationFrame(function () {
 
-        }
+            updateScrollProgress();
+            updateBackToTop();
+
+            scrollScheduled = false;
+
+        });
 
     }
 
 
-    /* =========================================
-       SCROLL EVENTS
-    ========================================= */
-
-    window.addEventListener("scroll", () => {
-
-        updateScrollProgress();
-
-        updateBackToTop();
-
-        updateActiveNavigation();
-
-        updateHeader();
-
+    window.addEventListener("scroll", handleScroll, {
+        passive: true
     });
 
+    // Set correct initial scroll state.
 
-    /* =========================================
-       TYPING EFFECT
-    ========================================= */
-
-    const typingWords = [
-
-        "Aspiring Python Developer",
-        "Web Developer",
-        "Computer Science Student",
-        "Problem Solver"
-
-    ];
+    handleScroll();
 
 
-    let wordIndex = 0;
+    /* =====================================================
+       9. AUTOMATIC COPYRIGHT YEAR
+    ===================================================== */
 
-    let characterIndex = 0;
+    if (currentYear) {
 
-    let deleting = false;
-
-
-    function typeEffect() {
-
-        const currentWord =
-            typingWords[wordIndex];
-
-
-        if (!deleting) {
-
-            characterIndex++;
-
-            typingText.textContent =
-                currentWord.substring(
-                    0,
-                    characterIndex
-                );
-
-
-            if (
-                characterIndex ===
-                currentWord.length
-            ) {
-
-                deleting = true;
-
-                setTimeout(
-                    typeEffect,
-                    1800
-                );
-
-                return;
-
-            }
-
-        } else {
-
-            characterIndex--;
-
-            typingText.textContent =
-                currentWord.substring(
-                    0,
-                    characterIndex
-                );
-
-
-            if (characterIndex === 0) {
-
-                deleting = false;
-
-                wordIndex =
-                    (wordIndex + 1) %
-                    typingWords.length;
-
-            }
-
-        }
-
-
-        const speed =
-            deleting ? 45 : 75;
-
-        setTimeout(
-            typeEffect,
-            speed
-        );
+        currentYear.textContent = new Date().getFullYear();
 
     }
 
 
-    setTimeout(
-        typeEffect,
-        1200
-    );
+    /* =====================================================
+       10. CONTACT FORM
+    ===================================================== */
 
+    if (contactForm) {
 
-    /* =========================================
-       CONTACT FORM
-    ========================================= */
-
-    contactForm.addEventListener(
-        "submit",
-        (event) => {
+        contactForm.addEventListener("submit", function (event) {
 
             event.preventDefault();
 
+            if (!contactForm.checkValidity()) {
 
-            const name =
-                document.getElementById("name")
-                    .value.trim();
-
-            const email =
-                document.getElementById("email")
-                    .value.trim();
-
-            const subject =
-                document.getElementById("subject")
-                    .value.trim();
-
-            const message =
-                document.getElementById("message")
-                    .value.trim();
-
-
-            if (
-                !name ||
-                !email ||
-                !subject ||
-                !message
-            ) {
-
-                showFormMessage(
-                    "Please fill in all fields.",
-                    "error"
-                );
+                contactForm.reportValidity();
 
                 return;
-
             }
 
 
-            if (!validateEmail(email)) {
+            const name = document.getElementById("name").value.trim();
 
-                showFormMessage(
-                    "Please enter a valid email address.",
-                    "error"
-                );
+            const email = document.getElementById("email").value.trim();
+
+            const subject = document.getElementById("subject").value.trim();
+
+            const message = document.getElementById("message").value.trim();
+
+
+            // Check for empty fields.
+
+            if (!name || !email || !subject || !message) {
+
+                if (formMessage) {
+
+                    formMessage.textContent =
+                        "Please complete all fields.";
+
+                }
 
                 return;
-
             }
 
 
-            /*
-                Since this is a frontend-only website,
-                the form cannot actually send email
-                without a backend/email service.
+            // Email address already used in your HTML contact section.
 
-                For now we create a mailto link.
-            */
+            const receiverEmail = "msaadrehmanprogrss@gmail.com";
 
 
-            const mailtoLink =
-                `mailto:msaadrehmanprogrss@gmail.com` +
-                `?subject=${encodeURIComponent(subject)}` +
-                `&body=${encodeURIComponent(
-                    `Name: ${name}\n` +
-                    `Email: ${email}\n\n` +
-                    `${message}`
-                )}`;
+            const emailSubject = encodeURIComponent(subject);
 
+            const emailBody = encodeURIComponent(
 
-            showFormMessage(
-                "Opening your email application...",
-                "success"
+                "Hello Saad,\n\n" +
+
+                "Name: " + name + "\n" +
+
+                "Email: " + email + "\n\n" +
+
+                "Message:\n" + message
+
             );
 
 
-            setTimeout(() => {
-
-                window.location.href =
-                    mailtoLink;
-
-            }, 700);
+            const mailtoLink =
+                "mailto:" + receiverEmail +
+                "?subject=" + emailSubject +
+                "&body=" + emailBody;
 
 
-            contactForm.reset();
+            if (formMessage) {
 
-        }
-    );
+                formMessage.textContent =
+                    "Opening your email application...";
 
-
-    function validateEmail(email) {
-
-        const pattern =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        return pattern.test(email);
-
-    }
-
-
-    function showFormMessage(
-        message,
-        type
-    ) {
-
-        formMessage.textContent =
-            message;
-
-        if (type === "success") {
-
-            formMessage.style.color =
-                "#35d07f";
-
-        } else {
-
-            formMessage.style.color =
-                "#ff6b6b";
-
-        }
-
-
-        setTimeout(() => {
-
-            formMessage.textContent = "";
-
-        }, 5000);
-
-    }
-
-
-    /* =========================================
-       SCROLL REVEAL ANIMATION
-    ========================================= */
-
-    const revealElements =
-        document.querySelectorAll(
-            ".skill-card, .project-card, .stat-card, .timeline-item, .contact-item, .about-text, .contact-form"
-        );
-
-
-    revealElements.forEach(element => {
-
-        element.classList.add("reveal");
-
-    });
-
-
-    const revealObserver =
-        new IntersectionObserver(
-            (entries, observer) => {
-
-                entries.forEach(entry => {
-
-                    if (entry.isIntersecting) {
-
-                        entry.target.classList.add(
-                            "visible"
-                        );
-
-                        observer.unobserve(
-                            entry.target
-                        );
-
-                    }
-
-                });
-
-            },
-            {
-                threshold: 0.12
             }
-        );
 
 
-    revealElements.forEach(element => {
+            // Open visitor's default email application.
 
-        revealObserver.observe(element);
+            window.location.href = mailtoLink;
 
-    });
+        });
 
-
-    /* =========================================
-       PROJECT CARD STAGGER
-    ========================================= */
-
-    const cards =
-        document.querySelectorAll(
-            ".project-card, .skill-card"
-        );
+    }
 
 
-    cards.forEach((card, index) => {
+    /* =====================================================
+       11. PREVENT ACCIDENTAL EMPTY ANCHOR NAVIGATION
+    ===================================================== */
 
-        card.style.transitionDelay =
-            `${(index % 3) * 0.08}s`;
+    document.querySelectorAll('a[href="#"]').forEach(function (link) {
+
+        link.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+        });
 
     });
 
 
-    /* =========================================
-       INITIAL FUNCTIONS
-    ========================================= */
+    /* =====================================================
+       12. INITIALIZE WEBSITE
+    ===================================================== */
+
+    closeMenu();
+
+    updateThemeIcon();
 
     updateScrollProgress();
 
     updateBackToTop();
 
-    updateActiveNavigation();
 
-    updateHeader();
-
+    console.log(
+        "Saad Rehman's portfolio JavaScript loaded successfully."
+    );
 
 });
