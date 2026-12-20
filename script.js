@@ -1,12 +1,12 @@
 
 /* =========================================================
-   SAAD REHMAN - PORTFOLIO JAVASCRIPT
-   Complete responsive and interactive functionality
-========================================================= */
+   SAAD REHMAN — PROFESSIONAL PORTFOLIO JAVASCRIPT
+   Complete interactive functionality
+   ========================================================= */
 
-document.addEventListener("DOMContentLoaded", function () {
+"use strict";
 
-    "use strict";
+document.addEventListener("DOMContentLoaded", () => {
 
     /* =====================================================
        1. SELECT HTML ELEMENTS
@@ -14,40 +14,50 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const body = document.body;
 
-    const header = document.getElementById("header");
-    const navMenu = document.getElementById("navMenu");
     const menuToggle = document.getElementById("menuToggle");
-    const themeToggle = document.getElementById("themeToggle");
+    const navMenu = document.getElementById("navMenu");
+    const navLinks = document.querySelectorAll(".nav-link");
 
+    const themeToggle = document.getElementById("themeToggle");
     const typingText = document.getElementById("typingText");
+
     const scrollProgress = document.getElementById("scrollProgress");
     const backToTop = document.getElementById("backToTop");
 
     const contactForm = document.getElementById("contactForm");
     const formMessage = document.getElementById("formMessage");
 
-    const currentYear = document.getElementById("currentYear");
+    const yearElement = document.getElementById("currentYear");
 
-    const navLinks = document.querySelectorAll(".nav-link");
-    const sections = document.querySelectorAll("main section[id]");
-
-    const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 
     /* =====================================================
-       2. MOBILE NAVIGATION MENU
+       2. AUTOMATIC FOOTER YEAR
+    ===================================================== */
+
+    if (yearElement) {
+        yearElement.textContent = new Date().getFullYear();
+    }
+
+
+    /* =====================================================
+       3. MOBILE NAVIGATION MENU
     ===================================================== */
 
     function closeMenu() {
 
-        if (!navMenu || !menuToggle) return;
+        if (!menuToggle || !navMenu) return;
 
         navMenu.classList.remove("open", "active");
 
         menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+        menuToggle.setAttribute(
+            "aria-label",
+            "Open navigation menu"
+        );
 
         const icon = menuToggle.querySelector("i");
 
@@ -60,12 +70,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function openMenu() {
 
-        if (!navMenu || !menuToggle) return;
+        if (!menuToggle || !navMenu) return;
 
         navMenu.classList.add("open");
 
         menuToggle.setAttribute("aria-expanded", "true");
-        menuToggle.setAttribute("aria-label", "Close navigation menu");
+
+        menuToggle.setAttribute(
+            "aria-label",
+            "Close navigation menu"
+        );
 
         const icon = menuToggle.querySelector("i");
 
@@ -78,11 +92,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (menuToggle && navMenu) {
 
-        menuToggle.addEventListener("click", function () {
+        menuToggle.addEventListener("click", () => {
 
-            const isOpen = menuToggle.getAttribute(
-                "aria-expanded"
-            ) === "true";
+            const isOpen =
+                navMenu.classList.contains("open");
 
             if (isOpen) {
                 closeMenu();
@@ -95,21 +108,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Close menu after clicking a navigation link.
 
-        navLinks.forEach(function (link) {
+        navLinks.forEach(link => {
 
             link.addEventListener("click", closeMenu);
 
         });
 
 
-        // Close menu when clicking outside it.
+        // Close menu when clicking outside.
 
-        document.addEventListener("click", function (event) {
+        document.addEventListener("click", event => {
 
-            const clickedInsideMenu = navMenu.contains(event.target);
-            const clickedToggle = menuToggle.contains(event.target);
-
-            if (!clickedInsideMenu && !clickedToggle) {
+            if (
+                navMenu.classList.contains("open") &&
+                !navMenu.contains(event.target) &&
+                !menuToggle.contains(event.target)
+            ) {
                 closeMenu();
             }
 
@@ -118,7 +132,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Close menu using Escape key.
 
-        document.addEventListener("keydown", function (event) {
+        document.addEventListener("keydown", event => {
 
             if (event.key === "Escape") {
                 closeMenu();
@@ -127,9 +141,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-        // Close mobile menu when screen becomes desktop size.
+        // Close menu when returning to desktop width.
 
-        window.addEventListener("resize", function () {
+        window.addEventListener("resize", () => {
 
             if (window.innerWidth > 820) {
                 closeMenu();
@@ -141,82 +155,88 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
-       3. DARK / LIGHT THEME TOGGLE
+       4. LIGHT / DARK THEME
     ===================================================== */
 
-    function updateThemeIcon() {
+    function applyTheme(theme) {
+
+        const isLight = theme === "light";
+
+        body.classList.toggle("light-theme", isLight);
 
         if (!themeToggle) return;
 
-        const icon = themeToggle.querySelector("i");
-
-        const isLight = body.classList.contains("light-theme");
-
-        if (icon) {
-
-            if (isLight) {
-                icon.classList.remove("fa-moon");
-                icon.classList.add("fa-sun");
-            } else {
-                icon.classList.remove("fa-sun");
-                icon.classList.add("fa-moon");
-            }
-
-        }
-
         themeToggle.setAttribute(
             "aria-pressed",
-            isLight ? "true" : "false"
+            String(isLight)
         );
 
         themeToggle.setAttribute(
             "aria-label",
-            isLight ? "Switch to dark theme" : "Switch to light theme"
+            isLight
+                ? "Switch to dark theme"
+                : "Switch to light theme"
         );
 
+        const icon = themeToggle.querySelector("i");
+
+        if (icon) {
+
+            icon.classList.toggle("fa-sun", isLight);
+
+            icon.classList.toggle("fa-moon", !isLight);
+
+        }
     }
 
 
-    // Restore previously selected theme.
+    // Load previously selected theme.
 
     let savedTheme = null;
 
     try {
-        savedTheme = localStorage.getItem("portfolio-theme");
+
+        savedTheme = localStorage.getItem(
+            "saad-portfolio-theme"
+        );
+
     } catch (error) {
-        savedTheme = null;
+
+        console.warn("Theme storage is unavailable.");
+
     }
 
 
-    if (savedTheme === "light") {
-        body.classList.add("light-theme");
-    } else {
-        body.classList.remove("light-theme");
-    }
-
-    updateThemeIcon();
+    applyTheme(
+        savedTheme === "light" ? "light" : "dark"
+    );
 
 
-    // Change theme when button is clicked.
+    // Switch theme when clicked.
 
     if (themeToggle) {
 
-        themeToggle.addEventListener("click", function () {
+        themeToggle.addEventListener("click", () => {
 
-            body.classList.toggle("light-theme");
+            const nextTheme =
+                body.classList.contains("light-theme")
+                    ? "dark"
+                    : "light";
 
-            const isLight = body.classList.contains("light-theme");
+            applyTheme(nextTheme);
 
             try {
-                localStorage.setItem(
-                    "portfolio-theme",
-                    isLight ? "light" : "dark"
-                );
-            } catch (error) {
-                // Theme still works if browser storage is unavailable.
-            }
 
-            updateThemeIcon();
+                localStorage.setItem(
+                    "saad-portfolio-theme",
+                    nextTheme
+                );
+
+            } catch (error) {
+
+                console.warn("Could not save theme preference.");
+
+            }
 
         });
 
@@ -224,95 +244,137 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
-       4. HERO TYPING ANIMATION
+       5. HERO TYPING ANIMATION
     ===================================================== */
 
     if (typingText) {
 
-        const words = [
+        const phrases = [
+
             "Aspiring Python Developer",
-            "Frontend Developer",
+            "Frontend Web Developer",
             "Computer Science Student",
-            "Web Developer"
+            "Problem Solver"
+
         ];
 
-        let wordIndex = 0;
-        let characterIndex = 0;
-        let deleting = false;
+        if (reduceMotion) {
 
-        const typingSpeed = 85;
-        const deletingSpeed = 45;
-        const pauseAfterTyping = 1500;
-        const pauseAfterDeleting = 350;
-
-
-        function typeEffect() {
-
-            const currentWord = words[wordIndex];
-
-            if (!deleting) {
-
-                characterIndex++;
-
-                typingText.textContent = currentWord.substring(
-                    0,
-                    characterIndex
-                );
-
-                if (characterIndex === currentWord.length) {
-
-                    deleting = true;
-
-                    setTimeout(
-                        typeEffect,
-                        prefersReducedMotion ? 3000 : pauseAfterTyping
-                    );
-
-                    return;
-                }
-
-            } else {
-
-                characterIndex--;
-
-                typingText.textContent = currentWord.substring(
-                    0,
-                    characterIndex
-                );
-
-                if (characterIndex === 0) {
-
-                    deleting = false;
-
-                    wordIndex = (wordIndex + 1) % words.length;
-
-                    setTimeout(
-                        typeEffect,
-                        pauseAfterDeleting
-                    );
-
-                    return;
-                }
-
-            }
-
-            setTimeout(
-                typeEffect,
-                deleting ? deletingSpeed : typingSpeed
-            );
-
-        }
-
-
-        if (prefersReducedMotion) {
-
-            typingText.textContent = words[0];
+            typingText.textContent = phrases[0];
 
         } else {
 
-            typingText.textContent = "";
+            let phraseIndex = 0;
+            let characterIndex = phrases[0].length;
 
-            typeEffect();
+            let deleting = false;
+
+            let typingTimer;
+
+            let pauseUntil = Date.now() + 1200;
+
+
+            function typeAnimation() {
+
+                if (document.hidden) return;
+
+                const currentPhrase =
+                    phrases[phraseIndex];
+
+
+                if (Date.now() < pauseUntil) {
+
+                    typingTimer = setTimeout(
+                        typeAnimation,
+                        150
+                    );
+
+                    return;
+                }
+
+
+                if (deleting) {
+
+                    characterIndex--;
+
+                } else {
+
+                    characterIndex++;
+
+                }
+
+
+                typingText.textContent =
+                    currentPhrase.slice(0, characterIndex);
+
+
+                let delay = deleting ? 40 : 75;
+
+
+                // Pause after completing a phrase.
+
+                if (
+                    !deleting &&
+                    characterIndex === currentPhrase.length
+                ) {
+
+                    deleting = true;
+
+                    pauseUntil = Date.now() + 1400;
+
+                }
+
+
+                // Move to the next phrase.
+
+                else if (
+                    deleting &&
+                    characterIndex === 0
+                ) {
+
+                    deleting = false;
+
+                    phraseIndex =
+                        (phraseIndex + 1) % phrases.length;
+
+                    pauseUntil = Date.now() + 200;
+
+                }
+
+
+                typingTimer = setTimeout(
+                    typeAnimation,
+                    delay
+                );
+
+            }
+
+
+            typingTimer = setTimeout(
+                typeAnimation,
+                200
+            );
+
+
+            // Pause animation when browser tab is hidden.
+
+            document.addEventListener(
+                "visibilitychange",
+                () => {
+
+                    clearTimeout(typingTimer);
+
+                    if (!document.hidden) {
+
+                        typingTimer = setTimeout(
+                            typeAnimation,
+                            300
+                        );
+
+                    }
+
+                }
+            );
 
         }
 
@@ -320,62 +382,168 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
-       5. SCROLL PROGRESS INDICATOR
+       6. SCROLL REVEAL ANIMATIONS
+    ===================================================== */
+
+    const revealElements = document.querySelectorAll(
+
+        ".section-heading, " +
+        ".about-text, " +
+        ".stat-card, " +
+        ".skill-card, " +
+        ".project-card, " +
+        ".timeline-item, " +
+        ".contact-item, " +
+        ".contact-form"
+
+    );
+
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+
+        revealElements.forEach(element => {
+
+            element.classList.remove("reveal");
+
+            element.classList.add("visible");
+
+        });
+
+    } else {
+
+        // Add reveal animation to each selected element.
+
+        revealElements.forEach((element, index) => {
+
+            element.classList.add("reveal");
+
+            // Slight delay creates a staggered appearance.
+
+            const delay = (index % 3) * 100;
+
+            element.style.transitionDelay =
+                `${delay}ms`;
+
+        });
+
+
+        const revealObserver = new IntersectionObserver(
+
+            (entries, observer) => {
+
+                entries.forEach(entry => {
+
+                    if (entry.isIntersecting) {
+
+                        const element = entry.target;
+
+                        element.classList.add("visible");
+
+                        observer.unobserve(element);
+
+                        // Remove reveal classes after animation.
+                        // This allows the original card hover
+                        // transforms to work normally afterward.
+
+                        const delay =
+                            parseFloat(element.style.transitionDelay) || 0;
+
+                        setTimeout(() => {
+
+                            element.classList.remove(
+                                "reveal",
+                                "visible"
+                            );
+
+                            element.style.transitionDelay = "";
+
+                        }, 950 + delay);
+
+                    }
+
+                });
+
+            },
+
+            {
+                threshold: 0.12,
+                rootMargin: "0px 0px -35px 0px"
+            }
+
+        );
+
+
+        revealElements.forEach(element => {
+
+            revealObserver.observe(element);
+
+        });
+
+    }
+
+
+    /* =====================================================
+       7. SCROLL PROGRESS BAR
     ===================================================== */
 
     function updateScrollProgress() {
 
         if (!scrollProgress) return;
 
-        const scrollTop =
-            window.scrollY ||
-            document.documentElement.scrollTop;
+        const scrollTop = window.scrollY;
 
-        const documentHeight =
+        const scrollableHeight =
             document.documentElement.scrollHeight -
-            document.documentElement.clientHeight;
+            window.innerHeight;
 
-        if (documentHeight <= 0) {
-            scrollProgress.style.width = "0%";
-            return;
-        }
+        const percentage = scrollableHeight > 0
 
-        const progress = (scrollTop / documentHeight) * 100;
+            ? (scrollTop / scrollableHeight) * 100
+
+            : 0;
+
 
         scrollProgress.style.width =
-            Math.min(progress, 100) + "%";
+            `${Math.min(100, Math.max(0, percentage))}%`;
 
     }
 
 
     /* =====================================================
-       6. BACK TO TOP BUTTON
+       8. BACK TO TOP BUTTON
     ===================================================== */
 
     function updateBackToTop() {
 
         if (!backToTop) return;
 
-        if (window.scrollY > 400) {
+        const shouldShow = window.scrollY > 450;
 
-            backToTop.classList.add("show");
+        backToTop.classList.toggle(
+            "show",
+            shouldShow
+        );
 
-        } else {
-
-            backToTop.classList.remove("show");
-
-        }
+        backToTop.classList.toggle(
+            "visible",
+            shouldShow
+        );
 
     }
 
 
     if (backToTop) {
 
-        backToTop.addEventListener("click", function () {
+        backToTop.addEventListener("click", () => {
 
             window.scrollTo({
+
                 top: 0,
-                behavior: prefersReducedMotion ? "auto" : "smooth"
+
+                behavior: reduceMotion
+                    ? "auto"
+                    : "smooth"
+
             });
 
         });
@@ -384,138 +552,151 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
-       7. ACTIVE NAVIGATION ON SCROLL
+       9. ACTIVE NAVIGATION LINK ON SCROLL
     ===================================================== */
 
-    function setActiveLink(sectionId) {
+    const sections = document.querySelectorAll(
+        "main section[id]"
+    );
 
-        navLinks.forEach(function (link) {
 
-            const target = link.getAttribute("href");
+    function updateActiveNavigation() {
+
+        let currentSection = "home";
+
+        const activationLine =
+            window.innerHeight * 0.32;
+
+
+        sections.forEach(section => {
+
+            const rect =
+                section.getBoundingClientRect();
+
+            if (
+                rect.top <= activationLine &&
+                rect.bottom > activationLine
+            ) {
+
+                currentSection = section.id;
+
+            }
+
+        });
+
+
+        navLinks.forEach(link => {
+
+            const isActive =
+                link.getAttribute("href") ===
+                `#${currentSection}`;
+
 
             link.classList.toggle(
                 "active",
-                target === "#" + sectionId
+                isActive
             );
 
-        });
 
-    }
+            if (isActive) {
 
+                link.setAttribute(
+                    "aria-current",
+                    "location"
+                );
 
-    if ("IntersectionObserver" in window) {
+            } else {
 
-        const sectionObserver = new IntersectionObserver(
+                link.removeAttribute("aria-current");
 
-            function (entries) {
-
-                const visibleSections = entries
-                    .filter(function (entry) {
-                        return entry.isIntersecting;
-                    })
-                    .sort(function (a, b) {
-                        return b.intersectionRatio -
-                            a.intersectionRatio;
-                    });
-
-                if (visibleSections.length > 0) {
-
-                    setActiveLink(visibleSections[0].target.id);
-
-                }
-
-            },
-
-            {
-                root: null,
-                rootMargin: "-20% 0px -60% 0px",
-                threshold: [0, 0.1, 0.25, 0.5]
             }
 
-        );
-
-
-        sections.forEach(function (section) {
-
-            sectionObserver.observe(section);
-
         });
 
     }
 
 
     /* =====================================================
-       8. COMBINED SCROLL EVENT
+       10. OPTIMIZED SCROLL EVENT
     ===================================================== */
 
-    let scrollScheduled = false;
+    let scrollTicking = false;
 
-    function handleScroll() {
 
-        if (scrollScheduled) return;
+    function updateOnScroll() {
 
-        scrollScheduled = true;
+        updateScrollProgress();
 
-        window.requestAnimationFrame(function () {
+        updateBackToTop();
 
-            updateScrollProgress();
-            updateBackToTop();
+        updateActiveNavigation();
 
-            scrollScheduled = false;
-
-        });
+        scrollTicking = false;
 
     }
 
 
-    window.addEventListener("scroll", handleScroll, {
-        passive: true
-    });
+    function requestScrollUpdate() {
 
-    // Set correct initial scroll state.
+        if (!scrollTicking) {
 
-    handleScroll();
+            requestAnimationFrame(updateOnScroll);
 
+            scrollTicking = true;
 
-    /* =====================================================
-       9. AUTOMATIC COPYRIGHT YEAR
-    ===================================================== */
-
-    if (currentYear) {
-
-        currentYear.textContent = new Date().getFullYear();
+        }
 
     }
 
 
+    window.addEventListener(
+        "scroll",
+        requestScrollUpdate,
+        { passive: true }
+    );
+
+
+    window.addEventListener(
+        "resize",
+        requestScrollUpdate
+    );
+
+
+    // Run once when page loads.
+
+    updateOnScroll();
+
+
     /* =====================================================
-       10. CONTACT FORM
+       11. CONTACT FORM
     ===================================================== */
 
     if (contactForm) {
 
-        contactForm.addEventListener("submit", function (event) {
+        contactForm.addEventListener("submit", event => {
 
             event.preventDefault();
 
-            if (!contactForm.checkValidity()) {
 
-                contactForm.reportValidity();
+            // Check browser form validation.
 
+            if (!contactForm.reportValidity()) {
                 return;
             }
 
 
-            const name = document.getElementById("name").value.trim();
+            const name =
+                document.getElementById("name")?.value.trim() || "";
 
-            const email = document.getElementById("email").value.trim();
+            const email =
+                document.getElementById("email")?.value.trim() || "";
 
-            const subject = document.getElementById("subject").value.trim();
+            const subject =
+                document.getElementById("subject")?.value.trim() || "";
 
-            const message = document.getElementById("message").value.trim();
+            const message =
+                document.getElementById("message")?.value.trim() || "";
 
-
-            // Check for empty fields.
 
             if (!name || !email || !subject || !message) {
 
@@ -527,44 +708,44 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 return;
+
             }
 
 
-            // Email address already used in your HTML contact section.
+            // Email destination.
 
-            const receiverEmail = "msaadrehmanprogrss@gmail.com";
+            const recipient =
+                "msaadrehmanprogrss@gmail.com";
 
 
-            const emailSubject = encodeURIComponent(subject);
+            const emailSubject =
+                encodeURIComponent(subject);
 
-            const emailBody = encodeURIComponent(
 
-                "Hello Saad,\n\n" +
+            const emailBody =
+                encodeURIComponent(
 
-                "Name: " + name + "\n" +
+                    `Name: ${name}\n` +
+                    `Email: ${email}\n\n` +
+                    `Message:\n${message}`
 
-                "Email: " + email + "\n\n" +
-
-                "Message:\n" + message
-
-            );
+                );
 
 
             const mailtoLink =
-                "mailto:" + receiverEmail +
-                "?subject=" + emailSubject +
-                "&body=" + emailBody;
+                `mailto:${recipient}?subject=${emailSubject}&body=${emailBody}`;
 
 
             if (formMessage) {
 
                 formMessage.textContent =
-                    "Opening your email application...";
+                    "Opening your email application. Please send the prepared message to complete delivery.";
 
             }
 
 
-            // Open visitor's default email application.
+            // GitHub Pages cannot send emails directly.
+            // This opens the visitor's email application.
 
             window.location.href = mailtoLink;
 
@@ -574,12 +755,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
-       11. PREVENT ACCIDENTAL EMPTY ANCHOR NAVIGATION
+       12. PREVENT EMPTY PLACEHOLDER LINKS
     ===================================================== */
 
-    document.querySelectorAll('a[href="#"]').forEach(function (link) {
+    document.querySelectorAll('a[href="#"]').forEach(link => {
 
-        link.addEventListener("click", function (event) {
+        link.addEventListener("click", event => {
 
             event.preventDefault();
 
@@ -589,20 +770,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
-       12. INITIALIZE WEBSITE
+       13. INITIALIZE PORTFOLIO
     ===================================================== */
 
     closeMenu();
 
-    updateThemeIcon();
-
-    updateScrollProgress();
-
-    updateBackToTop();
-
+    updateOnScroll();
 
     console.log(
-        "Saad Rehman's portfolio JavaScript loaded successfully."
+        "Saad Rehman Portfolio loaded successfully!"
     );
 
 });
